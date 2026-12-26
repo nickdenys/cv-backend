@@ -7,6 +7,8 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\AnyOf;
 
 class ProfileForm
 {
@@ -32,7 +34,12 @@ class ProfileForm
                             ->label('URL')
                             ->maxLength(255)
                             ->required()
-                            ->url()
+                            // Not ->url(): its rule only accepts addresses with ://, so it rejects mailto: links.
+                            ->type('url')
+                            ->rule(Rule::anyOf(['url:http,https', 'regex:/^mailto:[^\s@?]+@[^\s@?]+$/i']))
+                            ->validationMessages([
+                                AnyOf::class => 'Enter a link that starts with https://, http:// or mailto:.',
+                            ]),
                     ])
                     ->grid(2)
                     ->columnSpanFull()

@@ -35,7 +35,7 @@ class EditProject extends EditRecord
         $value = $data['project_image_id'];
 
         // If already a File UUID, keep as-is (user didn't change upload in this session)
-        if (is_string($value) && ! str_contains($value, '/')) {
+        if (Str::isUuid($value)) {
             if (File::find($value)) {
                 return $data;
             }

@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class File extends Model
 {
-    use SoftDeletes;
+    use Prunable, SoftDeletes;
 
     public $incrementing = false;
     protected $keyType = 'string';
@@ -27,6 +30,25 @@ class File extends Model
                 $file->id = (string) Str::uuid();
             }
         });
+    }
+
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class, 'project_image_id');
+    }
+
+    /**
+     * The live site loads images straight from storage until its next
+     * deployment, so an unused image stays available for a day.
+     */
+    public function prunable(): Builder
+    {
+        return static::where('deleted_at', '<=', now()->subDay())->whereDoesntHave('projects');
+    }
+
+    protected function pruning(): void
+    {
+        Storage::disk($this->disk)->delete($this->object_key);
     }
 
     public function getUrl(): string

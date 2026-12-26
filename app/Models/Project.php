@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Frontend;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -28,6 +29,10 @@ class Project extends Model
                 $project->handle = Str::slug((string) $project->title);
             }
         });
+
+        static::created(fn () => Frontend::deployAfterResponse());
+        static::updated(fn () => Frontend::deployAfterResponse());
+        static::deleted(fn () => Frontend::deployAfterResponse());
     }
 
     public function image(): BelongsTo

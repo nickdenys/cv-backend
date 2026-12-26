@@ -26,7 +26,7 @@ class CreateProject extends CreateRecord
 
         $value = $data['project_image_id'];
         // If it's already a File id (uuid) existing in DB, keep as-is
-        if (is_string($value) && File::find($value)) {
+        if (Str::isUuid($value) && File::find($value)) {
             return $data; // existing image retained
         }
 

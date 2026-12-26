@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class Frontend
 {
@@ -19,6 +21,25 @@ class Frontend
             return;
         }
 
-        defer(fn () => Http::timeout(10)->post($url)->throw(), 'deploy-frontend');
+        // The change is already saved, so deploy even when the browser
+        // disconnects or the rest of the request fails.
+        ignore_user_abort(true);
+
+        defer(fn () => self::deploy($url), 'deploy-frontend', always: true);
+    }
+
+    private static function deploy(string $url): void
+    {
+        try {
+            $response = Http::withoutRedirecting()->timeout(10)->post($url);
+            $failure = $response->successful() ? null : "status {$response->status()}";
+        } catch (Throwable $e) {
+            // The message can contain the URL, which is a secret.
+            $failure = $e::class;
+        }
+
+        if ($failure) {
+            Log::error("Frontend deploy hook failed: {$failure}");
+        }
     }
 }

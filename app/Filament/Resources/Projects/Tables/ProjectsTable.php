@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Projects\Tables;
 
+use App\Support\Frontend;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -44,6 +45,8 @@ class ProjectsTable
                 ]),
             ])
             ->defaultSort('order_column', 'asc')
-            ->reorderable('order_column');
+            ->reorderable('order_column')
+            // Reordering updates the table directly, without model events.
+            ->afterReordering(fn () => Frontend::deployAfterResponse());
     }
 }

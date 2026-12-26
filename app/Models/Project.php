@@ -30,9 +30,25 @@ class Project extends Model
             }
         });
 
+        static::updated(function (self $project) {
+            if ($project->wasChanged('project_image_id')) {
+                self::discardImage($project->getOriginal('project_image_id'));
+            }
+        });
+        static::deleted(fn (self $project) => self::discardImage($project->project_image_id));
+
+        // No scheduler runs in production, so images discarded earlier are deleted on the next change.
+        static::saved(fn () => (new File)->pruneAll());
+        static::deleted(fn () => (new File)->pruneAll());
+
         static::created(fn () => Frontend::deployAfterResponse());
         static::updated(fn () => Frontend::deployAfterResponse());
         static::deleted(fn () => Frontend::deployAfterResponse());
+    }
+
+    private static function discardImage(?string $id): void
+    {
+        File::whereKey($id)->whereDoesntHave('projects')->delete();
     }
 
     public function image(): BelongsTo

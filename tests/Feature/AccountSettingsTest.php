@@ -9,7 +9,10 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->user = User::factory()->create(['email' => 'nickdenys@gmail.com']);
+    $this->user = User::factory()->create([
+        'email' => 'nickdenys@gmail.com',
+        'app_authentication_secret' => 'JBSWY3DPEHPK3PXP',
+    ]);
 
     $this->actingAs($this->user);
 });

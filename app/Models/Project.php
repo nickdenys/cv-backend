@@ -6,9 +6,10 @@ use App\Support\Frontend;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
+use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 
-class Project extends Model
+class Project extends Model implements Sortable
 {
     use SortableTrait;
 

@@ -6,7 +6,7 @@ on:
   pull_request:
   # New vulnerabilities also appear when the code does not change.
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '0 6 * * *'
 
 permissions:
   contents: read
